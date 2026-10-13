@@ -111,8 +111,9 @@ passed through initialization. The manifest's only supported keys are `protocol`
 `model_id`, `adapter`, `harness_config`.
 
 The current intake expects `adapter_model.safetensors` and `adapter_config.json`
-inside that adapter directory. Its config must declare `peft_type: LORA`, rank
-`r: 31`, and `base_model_name_or_path` matching the approved checkpoint. Variable
+inside that adapter directory. Its config must declare `peft_type: LORA`, a rank
+`r` from 1 through 32, and `base_model_name_or_path` matching the approved
+checkpoint. Variable
 rank patterns, DoRA and `modules_to_save` are unsupported. Tensor names, shapes,
 dtype, finite values and byte size are validated against the organizer's registry.
 Those registry values are still pending, so adapter capture is gated until they
@@ -124,8 +125,9 @@ organizer's announced submission channel. Git LFS pointers, private caches or
 ignored/untracked files are not captured file contents; ensure the required
 artifacts are present at that commit. Do not embed credentials in repository URLs.
 Changes after capture require a new submission before the published cutoff.
-Organizers build offline and run an immutable image ID after validation. Exact
-adapter limits, source/artifact quotas and the submission cutoff are pending.
+Organizers build offline and run an immutable image ID after validation. Adapter
+tensor schema, dtype, byte cap, source/artifact quotas and the submission cutoff
+are pending. The supported LoRA rank is 1 through 32.
 
 
 An optional-adapter manifest has the same contract (use an actual published model ID):

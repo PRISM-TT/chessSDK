@@ -12,9 +12,9 @@ that official registration or submissions are open.
 - Teams have one to five participants. The 24-hour development window is shared
   across Bluff, UNO and Chess. Development and adapter training use your hardware.
 - Choose an organizer-approved base checkpoint. Its weights remain frozen and
-  official serving uses INT4. An adapter is optional. Submitted LoRA rank must
-  be from 1 through 32;
-  organizers must publish tensor shapes, dtype and byte cap before official use.
+  official serving uses INT4. An adapter is optional, with LoRA rank from 1
+  through 32. Organizers must publish tensor shapes, dtype and byte cap before
+  official use.
 - Supervised fine-tuning and reinforcement learning of the adapter are allowed.
   You choose your datasets. Stockfish may supply training labels or rewards.
 - Submit your harness source, Dockerfile, manifest and optional adapter. Your

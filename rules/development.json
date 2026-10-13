@@ -33,10 +33,11 @@
     "network": "none",
     "root_filesystem": "read-only"
   },
-  "adapter_rank": 31,
   "approved_models": null,
   "adapter_max_bytes": null,
   "adapter_dtype": null,
   "adapter_shapes": null,
-  "official_parameters_approved": false
+  "official_parameters_approved": false,
+  "adapter_rank_min": 1,
+  "adapter_rank_max": 32
 }

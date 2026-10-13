@@ -10,9 +10,9 @@ LLM selects the final move, and imported chess engines are prohibited during
 hosted evaluation. See [the rules](rules/RULES.md).
 
 This repository is a **development starter**, not an official event release.
-Event clocks follow the participant rulebook. Approved model revisions, adapter
-details and container allocations must be published by the organizers before
-official submission opens.
+Event clocks and the LoRA rank ceiling (1–32) follow the participant rulebook.
+Approved model revisions, adapter tensor schema/dtype/size limits and official
+container settings must be published before submission opens.
 
 ## Start building
 
@@ -66,7 +66,7 @@ there is no need to download a model for these checks.
 | [Structured moves and reasoning](docs/reasoning.md) | Preconfigured legal-move enums, native thinking and token budgets |
 | [Custom agents](docs/custom-agents.md) | Framework freedom and optional Python helper contract |
 | [Personal Stockfish practice](docs/practice.md) | Local agent play, selectable colour/level/clocks and continuous rating |
-| [Docker guide](docs/docker.md) | Offline builds, runtime limits and submission preparation |
+| [Docker guide](docs/docker.md) | Offline builds, Chess harness resource profile and submission preparation |
 | [JSON Schema](src/chess_sdk/schemas/chess-v1.json) | Machine-readable protocol definitions |
 | [Development settings](rules/development.json) | Event clocks plus provisional development values |
 
