@@ -3,6 +3,7 @@
 import copy
 import importlib
 import json
+import logging
 import os
 import sys
 import threading
@@ -106,6 +107,7 @@ class Harness:
     def think(self):
         completed = -1
         client = None
+        retry_serial, retries = -1, 0
         try:
             while True:
                 with self.condition:
@@ -157,6 +159,16 @@ class Harness:
                             self.emit(decision.action(context.position))
                 except Cancelled:
                     pass
+                except TimeoutError:
+                    with self.condition:
+                        if (not self.closed and not self.suspended and self.serial == serial
+                                and context.own_turn and context.remaining_seconds > 0.25):
+                            retries = retries + 1 if retry_serial == serial else 1
+                            retry_serial = serial
+                            logging.getLogger(__name__).info("Inference deadline expired; retrying current turn")
+                            self.condition.wait(timeout=min(1.0, 0.1 * 2 ** min(retries - 1, 4),
+                                                            max(0, context.remaining_seconds - 0.2)))
+                            continue
                 except Exception:
                     traceback.print_exc(file=sys.stderr)
                 completed = serial

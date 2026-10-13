@@ -10,8 +10,9 @@ LLM selects the final move, and imported chess engines are prohibited during
 hosted evaluation. See [the rules](rules/RULES.md).
 
 This repository is a **development starter**, not an official event release.
-Clock values, approved model revisions, adapter details and container allocations
-must be published by the organizers before official submission opens.
+Event clocks follow the participant rulebook. Approved model revisions, adapter
+details and container allocations must be published by the organizers before
+official submission opens.
 
 ## Start building
 
@@ -30,6 +31,15 @@ Edit [`agent.py`](agent.py). Its `choose(context)` function receives the current
 position, clocks and inference client, and returns a model-backed decision.
 The provided runner handles stdin, correction notifications, stale analysis,
 cancellation and suspension. It runs once per game and retains process memory.
+
+The starter explicitly sends `response_format` with a strict enum of legal moves.
+That recommendation lives in the SDK: ordinary `inference.generate()` calls can
+return text, use custom schemas, or request tools. `generate_move()` is an optional
+helper for the same final-move pattern. The starter also enables short, bounded
+reasoning when the backend advertises support. See [structured moves and reasoning](docs/reasoning.md)
+for model differences, budgets, configuration and debugging. All four approved
+GGUFs passed structured-output smoke tests and six-move games through the updated
+SDK-derived chessEngine. See the guide for the runtime patch and test limits.
 
 The checker starts a temporary local inference gateway with a **fake model**.
 It checks the handshake, off-turn behavior, evidence, correction, pause/resume and
@@ -53,11 +63,12 @@ there is no need to download a model for these checks.
 | [Rules](rules/RULES.md) | Confirmed competition rules and pending event parameters |
 | [Process protocol](docs/protocol.md) | Exact stdin/stdout events and move envelope |
 | [Inference API](docs/inference.md) | Authenticated queued generation and move evidence |
+| [Structured moves and reasoning](docs/reasoning.md) | Preconfigured legal-move enums, native thinking and token budgets |
 | [Custom agents](docs/custom-agents.md) | Framework freedom and optional Python helper contract |
 | [Personal Stockfish practice](docs/practice.md) | Local agent play, selectable colour/level/clocks and continuous rating |
 | [Docker guide](docs/docker.md) | Offline builds, runtime limits and submission preparation |
 | [JSON Schema](src/chess_sdk/schemas/chess-v1.json) | Machine-readable protocol definitions |
-| [Development settings](rules/development.json) | Provisional values matching the organizer engine |
+| [Development settings](rules/development.json) | Event clocks plus provisional development values |
 
 The [`Dockerfile`](Dockerfile) is editable. Keep dependencies in
 [`requirements.txt`](requirements.txt), prepare the vendored wheels, and build

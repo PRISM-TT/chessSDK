@@ -5,23 +5,73 @@ The contract belongs to your **process**, not a Python class. You can replace
 must read `chess.v1` JSON lines, emit the prescribed JSON lines, call the scoped
 inference gateway and attach matching model evidence to its moves. See
 [the process contract](protocol.md) and [the inference contract](inference.md).
+The SDK recommends [a strict legal-move enum for the final answer](reasoning.md).
+General inference calls support planning, custom response formats, and tool loops.
 
 LangChain, LangGraph, Pi harnesses and custom agents can manage tools, planning and
-memory internally. Route the final model selection through the organizer gateway.
-It is a queued custom API, not an OpenAI-compatible chat-completions endpoint;
-pointing a framework's usual provider URL at the socket is insufficient. Implement
-an adapter around submit/poll/cancel, or invoke that adapter as the final node of
-your workflow. LangChain supports composing ordinary callables with
-[`RunnableLambda`](https://reference.langchain.com/python/langchain-core/runnables/base/RunnableLambda).
-Pi and other interactive harnesses need a noninteractive process wrapper and a
-model-provider adapter for this API. The SDK does not mandate a particular harness
-version or supply a built-in provider integration.
+memory internally and use the scoped gateway for all their model calls. It is a
+queued API with submit/poll/cancel; it has no OpenAI-compatible chat-completions
+route. Implement a provider adapter that maps framework messages, tool definitions,
+and response formats onto this contract. The gateway binds each call to your
+captured model and adapter. A built-in LangChain provider is not included.
 
-Keep tool calls internal. The gateway accepts only `system`, `user`, and
-`assistant` messages with string content; serialize tool results into those
-messages. Model tool-call payloads, images and OpenAI `tools` fields are not
-part of the gateway contract. Keep framework progress displays, tracing and logs
-off stdout. Disable remote telemetry and services for the offline evaluation.
+`generate()` defaults to general inference. It accepts `tools`, `tool_choice`,
+`parallel_tool_calls`, and a custom `response_format`. Assistant responses are
+available in `trace["message"]`, including native `tool_calls`. Append that
+message, execute the requested tools in your harness, append `tool` messages with
+matching `tool_call_id`, and call again. The model/backend must support your tool
+format. The SDK does not execute functions or impose a tool iteration limit.
+
+For example, a cancellable tool loop can end in the SDK's recommended final move:
+
+```python
+import json
+from chess_sdk import Decision
+
+
+def choose(context):
+    messages = [{"role": "user", "content": json.dumps(context.position)}]
+    tools = [{"type": "function", "function": {
+        "name": "inspect_position",
+        "description": "Inspect the current board using a local rules tool",
+        "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
+    }}]
+    # This example chooses its own iteration budget; the gateway imposes none.
+    for _ in range(8):
+        context.check_cancelled()
+        trace = context.inference.generate(
+            context.position, messages, tools=tools, tool_choice="auto",
+            cancel=context.cancel,
+            timeout=max(0.05, context.remaining_seconds - 0.5),
+        )
+        assistant = trace["message"]
+        calls = assistant.get("tool_calls", [])
+        if assistant.get("content") is not None or calls:
+            messages.append(assistant)
+        if not calls:
+            break
+        for call in calls:
+            context.check_cancelled()
+            # Validate the function name and parsed arguments before dispatch.
+            if call["function"]["name"] != "inspect_position":
+                raise ValueError("Unknown function")
+            arguments = json.loads(call["function"]["arguments"])
+            if arguments != {}:
+                raise ValueError("inspect_position takes no arguments")
+            result = {"fen": context.position["fen"], "legal_moves": context.position["legal_moves"]}
+            messages.append({"role": "tool", "tool_call_id": call["id"],
+                             "content": json.dumps(result)})
+    messages.append({"role": "user", "content": "Choose the best legal move. Reply as a JSON UCI string."})
+    final = context.inference.generate_move(
+        context.position, messages, cancel=context.cancel,
+        timeout=max(0.05, context.remaining_seconds - 0.5),
+    )
+    return Decision.from_trace(final)
+```
+
+Keep framework progress displays, tracing and logs off stdout. Disable remote
+telemetry and services for offline evaluation. Pi and interactive harnesses need
+a noninteractive process wrapper and a provider adapter for the queued API.
 
 ## Optional Python helpers
 
@@ -34,7 +84,7 @@ or you may replace the runner with your own event loop.
 |---|---|
 | `initial` | Initialization envelope, own color, limits and captured harness config |
 | `position` | Snapshot of the full current observation |
-| `inference` | Scoped `InferenceClient` with submit/read/cancel/wait/generate |
+| `inference` | Scoped `InferenceClient` with general calls and optional submit_move/generate_move helpers |
 | `cancel` | Thread event set when this analysis becomes obsolete |
 | `check_cancelled()` | Raises `Cancelled` for obsolete work |
 | `own_turn` | Whether this snapshot is your turn |
@@ -50,6 +100,7 @@ not silently retry or select a substitute move.
 
 `InferenceClient.generate(position, messages, cancel=..., timeout=..., **controls)`
 submits once, polls to completion and cancels unfinished work when interrupted.
+`generate_move()` and `submit_move()` add the recommended strict legal-move enum.
 The timeout is your local waiting budget, not an extension of the chess clock.
 The runner emits a decision only if its observation is still current and it is
 your turn. It discards decisions computed for obsolete snapshots.

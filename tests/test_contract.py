@@ -102,3 +102,17 @@ def test_move_resignation_and_control_schemas():
     validator.validate(request)
     assert not validator.is_valid(request | {"model": "unapproved"})
     assert not validator.is_valid(request | {"candidates": []})
+
+    general = request | {
+        "decoding": "text", "candidates": [],
+        "tools": [{"type": "function", "function": {"name": "inspect", "parameters": {"type": "object"}}}],
+        "messages": [
+            {"role": "user", "content": "Inspect the position"},
+            {"role": "assistant", "content": None, "tool_calls": [{
+                "id": "call-1", "type": "function", "function": {"name": "inspect", "arguments": "{}"},
+            }]},
+            {"role": "tool", "tool_call_id": "call-1", "content": "Board inspected"},
+        ],
+    }
+    validator.validate(general)
+    assert not validator.is_valid(general | {"messages": [{"role": "tool", "content": "Missing call ID"}]})

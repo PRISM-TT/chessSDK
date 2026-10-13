@@ -3,15 +3,17 @@
 Version: `triad-chess-dev-v1`. Interface: `chess.v1`.
 
 These describe the confirmed design and the behavior implemented by the current
-organizer evaluator. Development numbers are provisional. This document is not
-an announcement that official registration or submissions are open.
+organizer evaluator. Event clocks match the participant rulebook; other
+development parameters remain provisional. This document is not an announcement
+that official registration or submissions are open.
 
 ## Your agent
 
 - Teams have one to five participants. The 24-hour development window is shared
   across Bluff, UNO and Chess. Development and adapter training use your hardware.
 - Choose an organizer-approved base checkpoint. Its weights remain frozen and
-  official serving uses INT4. An adapter is optional. Submitted LoRA rank is 31;
+  official serving uses INT4. An adapter is optional. Submitted LoRA rank must
+  be from 1 through 32;
   organizers must publish tensor shapes, dtype and byte cap before official use.
 - Supervised fine-tuning and reinforcement learning of the adapter are allowed.
   You choose your datasets. Stockfish may supply training labels or rewards.
@@ -72,8 +74,7 @@ preserving the match phase and colors; the final recovery policy is pending.
 Practice and finals use PvP double elimination. Each bracket match starts with
 one chess game. A draw goes directly to one Armageddon game, with colors swapped:
 White must win, Black has less time and advances on a draw. Main-game colors are
-balanced with seeded random ties. The grand final is one bracket match with no
-reset; its loser is runner-up even if that is their first bracket loss.
+balanced with seeded random ties. The grand final begins with one bracket match under double elimination. If the previously undefeated finalist wins, it is champion. If it loses, neither finalist has reached two match losses, so play a reset match. The reset uses the deciding game type and time control, with colors swapped from the deciding game. A main-game reset begins with a main game and proceeds to Armageddon on a draw; an Armageddon reset remains Armageddon, with Black retaining draw odds.
 
 Exactly one hosted practice tournament is planned during development. It provides
 feedback to the respective teams and does not determine final seeds. Final seeds
@@ -91,10 +92,10 @@ Event hosting and availability still require organizer deployment.
 
 ## Values awaiting official publication
 
-[`development.json`](development.json) records defaults from the current engine,
-including 180+2 main clocks and 120/90 Armageddon clocks. They are not final event
-allocations. Organizers must publish approved model IDs and pinned revisions,
-INT4 format, context/compute/cache settings, adapter schema/dtype/cap, clocks,
-container limits, submission cutoff, recovery and privacy/provenance policies,
-and the official platform/base-image policy. Official release remains gated in
-the organizer engine until those parameters and required rehearsals are approved.
+[`development.json`](development.json) records the event clocks: 10+0 for main
+games and 5+3 for Armageddon. Organizers must publish approved model IDs and
+pinned revisions, INT4 format, context/compute/cache settings, adapter
+schema/dtype/cap, container limits, submission cutoff, recovery and
+privacy/provenance policies, and the official platform/base-image policy.
+Official release remains gated until those parameters and required rehearsals
+are approved.
