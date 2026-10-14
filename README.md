@@ -16,15 +16,14 @@ container settings must be published before submission opens.
 
 ## Start building
 
-Requires Python 3.11+ for the optional Python starter and checker.
+Install uv 0.11.28 for the Python starter and checker. The project defaults to
+Python 3.12 and uses the committed `uv.lock`.
 
 ```sh
-cd ~/chessSDK
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -e '.[dev]'
-chess-sdk check --report reports/check.json
-chess-sdk check --colour black
+cd ~/ChessSDK
+uv sync --locked --extra dev
+uv run --locked --extra dev chess-sdk check --report reports/check.json
+uv run --locked --extra dev chess-sdk check --colour black
 ```
 
 Edit [`agent.py`](agent.py). Its `choose(context)` function receives the current
@@ -49,7 +48,7 @@ complete rules compliance, sandbox safety or official acceptance.
 You may replace the entire starter. Check any executable with:
 
 ```sh
-chess-sdk check --report reports/custom.json --command ./your-agent
+uv run --locked --extra dev chess-sdk check --report reports/custom.json --command ./your-agent
 ```
 
 Everything following `--command` is your executable and its arguments. Run from
@@ -85,7 +84,7 @@ either organizer service. See [personal practice](docs/practice.md).
 ## SDK verification
 
 ```sh
-python -m pytest -q
+uv run --locked --extra dev pytest -q
 ruff check src agent.py scripts tests
 ```
 
